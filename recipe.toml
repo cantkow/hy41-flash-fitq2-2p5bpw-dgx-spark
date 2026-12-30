@@ -1,0 +1,56 @@
+# Pinned model, engine, and runtime defaults for Hy4.1-flash FITQ 2.0 2.5 bpw (fq2p5, dense4bpw) on 1x and 2x NVIDIA DGX Spark (GB10 SM12.1).
+
+[model]
+repo = "BobClawblaw/Hy4.1-flash-FITQ2-2.5bpw-dense4bpw"
+revision = "76dcb64604b2f0fcf7919ae0c0bf37593dfb931d"
+base_model = "tencent/Hy4.1-flash"
+base_revision = "e08355106a4203e212bc512c809912a28d2509ff"
+format = "fitq2"
+code = "fq2p5"
+bits = 2.5
+size_gib = 86.76
+backbone_format = "4-bit MLX affine (group_size=64) packed to native SM12.1 per-64 FP8G on load + 4-bit MLX affine (group_size=32) Engram resident in unified RAM + built-in 5-layer DFly2.1 drafter + lossless BF16 27-layer SigLIP2 ViT vision tower"
+license = "Tencent Hy License 1.0 (weights); MIT (recipe scripts)"
+
+[engine]
+repo = "https://github.com/cantkow/TensorFold.git"
+branch = "feat/hy41-quant-3bpw-dense6bpw"
+commit = "6da6599eee"
+minimum_zig_version = "0.17.0"
+build_cmd = "zig build native -Dnvcc=$(command -v nvcc) -Dsm=121 -Doptimize=ReleaseFast"
+binary = "tensorfold-native"
+backend = "CUDA SM12.1 (NVIDIA GB10, TP=1 single-node and TP=2 dual-rail 200 GbE RoCE RDMA)"
+
+[hardware]
+machine_1x = "1x NVIDIA DGX Spark (GB10 SM12.1, 128 GB unified), Ubuntu Linux"
+machine_2x = "2x NVIDIA DGX Spark (GB10 SM12.1, 128 GB unified each, dual-rail 200 GbE RoCE RDMA), Ubuntu Linux"
+model_gib_1x = 59.52
+engram_gib_1x = 36.88
+model_gib_2x_per_rank = 33.13
+engram_gib_2x_per_rank = 18.44
+host = "0.0.0.0"
+port = 8888
+
+[serve]
+context = 131072
+parallel = 1
+prompt_cache_gib = 0
+engram_mode = "resident"
+drafts = true
+vision = true
+thinking = true
+structured = true
+tools = true
+
+[links]
+dossier_1x = "https://recipes.c21r.com/target/hy41-flash-fitq2-2p5bpw-dense4bpw-1x-dgx-spark/20261230-004150-logic/"
+dossier_2x = "https://recipes.c21r.com/target/hy41-flash-fitq2-2p5bpw-dense4bpw-2x-dgx-spark-roce/20261230-012547-logic/"
+target_1x = "https://recipes.c21r.com/target/hy41-flash-fitq2-2p5bpw-dense4bpw-1x-dgx-spark/"
+target_2x = "https://recipes.c21r.com/target/hy41-flash-fitq2-2p5bpw-dense4bpw-2x-dgx-spark-roce/"
+logic_1x = "https://recipes.c21r.com/logic/hy41-flash-fitq2-2p5bpw-dense4bpw-1x-dgx-spark/"
+logic_2x = "https://recipes.c21r.com/logic/hy41-flash-fitq2-2p5bpw-dense4bpw-2x-dgx-spark-roce/"
+huggingface = "https://huggingface.co/BobClawblaw/Hy4.1-flash-FITQ2-2.5bpw-dense4bpw"
+github = "https://github.com/cantkow/hy41-flash-fitq2-2p5bpw-dgx-spark"
+sibling_m5_ultra = "https://github.com/cantkow/hy41-flash-fitq2-2p5bpw-m5-ultra"
+sibling_other_quant = "https://github.com/cantkow/hy41-flash-exl3-2p5bpw-dgx-spark"
+official_lossless_report = "https://recipes.c21r.com/target/hy41-flash-bf16-4x-dgx-spark-roce/"
